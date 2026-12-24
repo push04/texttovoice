@@ -7,7 +7,7 @@ export function clean(t: string) {
   return t.replace(/```[\s\S]*?```/g, ' ').replace(/https?:\/\/\S+/g, ' link ').replace(/[*_`#>~|]+/g, '')
     .replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
-const SP = /^\s*([\p{L}\p{N}][\p{L}\p{N} .'-]{0,23}?)\s*:\s*(\S.*)$/u;
+const SP = /^\s*([\p{L}\p{N}][\p{L}\p{M}\p{N} .'-]{0,23}?)\s*:\s*(\S.*)$/u;
 /** Distinct speaker names, in the order they first appear ("Anna: Hello"). */
 export function speakerNames(t: string) {
   const out: string[] = [];

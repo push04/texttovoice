@@ -9,7 +9,8 @@ Paste any text, pick a voice, get natural speech you can play, download (WAV or 
 - Quality: Fast, Standard or Studio (different models).
 - Playback speed 0.75x to 2x, seek bar, lock-screen controls.
 - Saved audio, the last voice choices, favourites and an unfinished draft are kept in your browser (IndexedDB and localStorage). Nothing is stored on a server.
-- Installable on a phone (Add to Home Screen). The app and voice previews work offline; making new audio needs a connection.
+- Installable as an app. Chrome and Edge show an install prompt (and an Install button in the header); on iPhone it shows the Add to Home Screen steps. The app shell, voice previews and saved audio work offline; making new audio needs a connection.
+- Hindi and other languages work: the voice model detects the language from the text.
 
 ## Run it
 

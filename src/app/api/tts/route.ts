@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   if (!text || text.length > MAX_PART) return err(`Each part must be 1 to ${MAX_PART} characters.`, 400);
   let cfg: unknown;
   if (b.voices && b.voices.length === 2) {
-    if (!b.voices.every((v) => NAMES.has(v.voice) && /^[\p{L}\p{N} .'-]{1,24}$/u.test(v.name))) return err('Unknown voice.', 400);
+    if (!b.voices.every((v) => NAMES.has(v.voice) && /^[\p{L}\p{M}\p{N} .'-]{1,24}$/u.test(v.name))) return err('Unknown voice.', 400);
     cfg = { multiSpeakerVoiceConfig: { speakerVoiceConfigs: b.voices.map((v) => ({ speaker: v.name, voiceConfig: { prebuiltVoiceConfig: { voiceName: v.voice } } })) } };
   } else {
     const v = b.voice || 'Kore'; if (!NAMES.has(v)) return err('Unknown voice.', 400);

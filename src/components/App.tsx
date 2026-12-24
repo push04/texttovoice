@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon';
+import { useInstall, InstallBanner } from './Install';
 import Player, { fmt, type ClipView, type Ctx } from './Player';
 import { VOICES, sampleUrl } from '@/lib/voices';
 import { usePrefs } from '@/lib/prefs';
@@ -15,7 +16,7 @@ const when = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'nu
 
 async function fetchPart(p: Part, signal: AbortSignal) {
   for (let a = 0; ; a++) {
-    const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p), signal });
+    const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p), signal }).catch((e) => { if ((e as Error).name === 'AbortError') throw e; throw new Error('Could not reach the server. Check your connection and try again.'); });
     if (r.ok) return { pcm: new Uint8Array(await r.arrayBuffer()), rate: +(r.headers.get('X-Rate') || RATE) };
     const j = await r.json().catch(() => ({} as { error?: string }));
     if (r.status === 429 || r.status === 400 || a >= 1) throw new Error(j.error || 'Could not make the audio. Try again.');
@@ -36,11 +37,14 @@ export default function App() {
   const [armed, setArmed] = useState(false);
   const [store, setStore] = useState('');
   const [canShare, setCanShare] = useState(false);
+  const inst = useInstall(); const [online, setOnline] = useState(true);
   const au = useRef<HTMLAudioElement>(null); const ac = useRef<AbortController | null>(null); const urls = useRef(new Map<string, string>());
   const [pl, setPl] = useState({ key: '', playing: false });
   const speedRef = useRef(1); speedRef.current = prefs.speed;
 
-  useEffect(() => { listClips().then(setClips); setCanShare(typeof navigator !== 'undefined' && 'share' in navigator); if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('/sw.js').catch(() => {}); }, []);
+  useEffect(() => { listClips().then(setClips); setCanShare(typeof navigator !== 'undefined' && 'share' in navigator); if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') navigator.serviceWorker.register('/sw.js').catch(() => {});
+    const q = new URLSearchParams(location.search).get('tab'); if (q === 'library' || q === 'voices') setTab(q);
+    const on = () => setOnline(navigator.onLine); on(); addEventListener('online', on); addEventListener('offline', on); return () => { removeEventListener('online', on); removeEventListener('offline', on); }; }, []);
   useEffect(() => { if (tab === 'library') navigator.storage?.estimate?.().then((e) => setStore(e.usage ? `${mb(e.usage)} used` : '')).catch(() => {}); }, [tab, clips]);
 
   const urlFor = useCallback((c: ClipView) => { let u = urls.current.get(c.id); if (!u) { u = URL.createObjectURL(c.blob); urls.current.set(c.id, u); } return u; }, []);
@@ -102,9 +106,11 @@ export default function App() {
       <audio ref={au} preload="none" onPlay={() => setPl((p) => ({ ...p, playing: true }))} onPause={() => setPl((p) => ({ ...p, playing: false }))} onEnded={() => setPl((p) => ({ ...p, playing: false }))} />
       <header className="top">
         <div className="brand"><span className="logo"><Icon n="logo" s={22} /></span><span>Text to Voice</span></div>
+        {inst.can && <button className="instbtn" onClick={inst.install}><Icon n="down" s={16} />Install</button>}
         <nav className="tabs" aria-label="Sections">{nav.map((n) => <button key={n.id} className={tab === n.id ? 'on' : ''} aria-current={tab === n.id ? 'page' : undefined} onClick={() => setTab(n.id)}>{n.label}{n.id === 'library' && clips.length ? <i>{clips.length}</i> : null}</button>)}</nav>
       </header>
 
+      {!online && <p className="offline" role="status">You are offline. Saved audio still plays. Making new audio needs a connection.</p>}
       <main className="main" key={tab}>
         {tab === 'create' && (
           <section className="view">
@@ -186,6 +192,7 @@ export default function App() {
         )}
       </main>
 
+ <InstallBanner i={inst} />
       <nav className="bottom" aria-label="Sections">{nav.map((n) => <button key={n.id} className={tab === n.id ? 'on' : ''} aria-current={tab === n.id ? 'page' : undefined} onClick={() => setTab(n.id)}><Icon n={n.icon} s={24} /><span>{n.label}</span>{n.id === 'library' && clips.length ? <i>{clips.length}</i> : null}</button>)}</nav>
     </div>
   );

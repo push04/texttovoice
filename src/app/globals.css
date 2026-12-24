@@ -93,3 +93,14 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   .bar{bottom:16px}.vlist{display:grid;grid-template-columns:1fr 1fr}.vrow.two{gap:12px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* install + offline */
+.instbtn{display:none;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:18px;background:var(--soft);font-size:.86rem;margin-left:auto;margin-right:10px}
+.top .instbtn{display:inline-flex}
+.btn.solid{background:var(--accent);color:var(--onaccent);font-weight:600}
+.inst{position:fixed;z-index:40;left:12px;right:12px;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 12px);max-width:520px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 12px 34px #0004;animation:up .28s ease both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.itext{display:flex;flex-direction:column;gap:2px;line-height:1.3}.itext small{color:var(--mute);font-size:.84rem}.itext b{font-weight:650}
+.inline{display:inline-block;vertical-align:-3px}
+.iact{grid-column:1/-1;display:flex;gap:8px}.iact .btn{flex:1}
+.offline{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--soft);color:var(--mute);font-size:.86rem}
+@media (min-width:820px){.inst{left:auto;right:16px;bottom:16px;margin:0;width:380px}}
