@@ -7,30 +7,30 @@ export function clean(t: string) {
   return t.replace(/```[\s\S]*?```/g, ' ').replace(/https?:\/\/\S+/g, ' link ').replace(/[*_`#>~|]+/g, '')
     .replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
-const SP = /^\s*([\p{L}\p{N}][\p{L}\p{M}\p{N} .'-]{0,23}?)\s*:\s*(\S.*)$/u;
+export const SP = /^\s*([\p{L}\p{N}][\p{L}\p{M}\p{N} .'-]{0,23}?)\s*:\s*(\S.*)$/u;
 /** Distinct speaker names, in the order they first appear ("Anna: Hello"). */
 export function speakerNames(t: string) {
   const out: string[] = [];
   for (const l of t.split('\n')) { const m = SP.exec(l); if (m && !out.includes(m[1].trim())) out.push(m[1].trim()); }
   return out;
 }
-function sentences(p: string): string[] {
+export function sentences(p: string, max = CHUNK): string[] {
   const s = p.match(/[^.!?\u0964\u2026]+(?:[.!?\u0964\u2026]+["')\]]*|$)\s*/g) || [p];
   const out: string[] = [];
   for (const x of s) {
     let r = x.trim();
-    while (r.length > CHUNK) {
-      let k = r.lastIndexOf(',', CHUNK); if (k < CHUNK / 2) k = r.lastIndexOf(' ', CHUNK); if (k < 1) k = CHUNK;
+    while (r.length > max) {
+      let k = r.lastIndexOf(',', max); if (k < max / 2) k = r.lastIndexOf(' ', max); if (k < 1) k = max;
       out.push(r.slice(0, k + 1).trim()); r = r.slice(k + 1).trim();
     }
     if (r) out.push(r);
   }
   return out;
 }
-function pack(units: string[], sep: string) {
+export function pack(units: string[], sep: string, max = CHUNK) {
   const out: string[] = []; let cur = '';
   for (const u of units) {
-    if (cur && cur.length + u.length + sep.length > CHUNK) { out.push(cur); cur = u; } else cur = cur ? cur + sep + u : u;
+    if (cur && cur.length + u.length + sep.length > max) { out.push(cur); cur = u; } else cur = cur ? cur + sep + u : u;
   }
   if (cur) out.push(cur);
   return out;
@@ -58,7 +58,7 @@ export function planTwo(text: string, a: string, b: string): { parts: Part[]; er
     cur = [];
   };
   let len = 0;
-  for (const l of L) { if (len + l.say.length > CHUNK && cur.length) { flush(); len = 0; } cur.push(l); len += l.say.length + l.who.length + 3; }
+  for (const l of L) { if ((len + l.say.length > CHUNK || cur.length >= 6) && cur.length) { flush(); len = 0; } cur.push(l); len += l.say.length + l.who.length + 3; }
   flush();
   return { parts };
 }

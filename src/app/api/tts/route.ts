@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { NAMES } from '@/lib/voices';
+import { liveSpeak, liveDialogue } from '@/lib/live';
 export const maxDuration = 60;
 
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
@@ -63,5 +64,10 @@ export async function POST(req: Request) {
       return new NextResponse(new Uint8Array(pcm), { headers: { 'Content-Type': 'application/octet-stream', 'X-Rate': String(rate), 'Cache-Control': 'no-store' } });
     } catch (e) { last = e instanceof Error ? e.message : 'Request failed.'; }
   }
+  /* The normal models are out of quota or failed: use the backup engine (no daily limit). */
+  try {
+    const pcm = b.voices && b.voices.length === 2 ? await liveDialogue(key, text, b.voices) : await liveSpeak(key, text, b.voice || 'Kore');
+    return new NextResponse(new Uint8Array(pcm), { headers: { 'Content-Type': 'application/octet-stream', 'X-Rate': '24000', 'X-Engine': 'live', 'Cache-Control': 'no-store' } });
+  } catch (e) { last = e instanceof Error ? e.message : last; }
   return err(last, 502);
 }

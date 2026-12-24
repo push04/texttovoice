@@ -26,7 +26,7 @@ The key stays on the server (`src/app/api/tts/route.ts`). It is never sent to th
 
 Import the repo into Vercel and set `GEMINI_API_KEY` (and optionally `GEMINI_TTS_MODELS`). 
 
-Note: a free Gemini key has a small daily limit per model. The server tries the next model when one is used up, but a public site needs a key with billing enabled. The route also limits each visitor (40 requests per 10 minutes, 300 per day) so one person cannot drain the quota.
+The free Gemini TTS models allow only about 10 requests per day each. When they are used up, the server switches to a backup engine (the Gemini Live models), which has no daily request limit, so audio keeps working. The backup reads each piece word for word (it checks the spoken transcript against your text) and two-voice scripts are read line by line. The normal TTS models are tried first because they are steadier on long text. For a busy public site, still enable billing on the key's project. The route also limits each visitor (40 requests per 10 minutes, 300 per day) so one person cannot drain the quota.
 
 ## Voice previews
 
